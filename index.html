@@ -6,6 +6,20 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="Avent IA">
   <title>L'Avent de l'IA.</title>
+  <script>
+    (function () {
+      // Arrivée animée : une fois par visite. « ?intro » la rejoue.
+      var racine = document.documentElement;
+      try {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (typeof Element.prototype.animate !== "function" || /^#porte-/.test(location.hash)) return;
+        if (!/[?&]intro/.test(location.search) && sessionStorage.getItem("avent-intro-vu")) return;
+        racine.classList.add("aimant");
+        // Sécurité : la page s'affiche quoi qu'il arrive.
+        setTimeout(function () { racine.classList.remove("aimant"); }, 4000);
+      } catch (erreur) {}
+    }());
+  </script>
   <style>
     @font-face {
       font-family: Figtree;
@@ -44,23 +58,43 @@
     a { color: inherit; text-underline-offset: 0.15em; }
     :focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 
-    /* Bonnet et flocons */
+    /* Bonnet et neige du titre */
     .avec-bonnet { position: relative; display: inline-block; }
     .bonnet {
+      --pose: translate(-40%, -87%) rotate(8deg);
       position: absolute;
-      left: calc(50% + 0.02em);
-      top: 0.13em;
-      width: 0.65em;
+      left: 0.341em;
+      top: 0.132em;
+      width: 0.58em;
       height: auto;
-      transform: translate(-41%, -83%) rotate(11deg);
-      transform-origin: 41% 83%;
+      transform: var(--pose);
+      transform-origin: 40% 87%;
       pointer-events: none;
     }
     #fin .bonnet {
-      left: 43%;
-      top: 0.155em;
-      width: 0.77em;
+      left: 0.30em;
+      top: 0.16em;
+      width: 0.74em;
     }
+    .etincelle { position: absolute; width: 0.16em; height: 0.16em; left: 0.3em; top: -0.1em; pointer-events: none; overflow: visible; }
+    .mots-enneiges { position: relative; }
+    .neige-lettre {
+      position: absolute;
+      left: var(--gauche);
+      top: var(--haut);
+      width: var(--largeur);
+      height: auto;
+      fill: #fff;
+      stroke: var(--ink);
+      stroke-width: 1.25;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+    /* Arrivée (aimant) : la page attend le script, puis chaque morceau vient
+       se coller au titre. Seuls transform et opacity changent. */
+    .titre-lettre { display: inline-block; transform-origin: 50% 100%; }
+    .avec-bonnet { transform-origin: 50% 100%; }
+    .aimant h1 .bonnet, .aimant .accroche, .aimant #compteur, .aimant #grille, .aimant .site-footer { opacity: 0; }
     .flocons { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
     .flocon { position: absolute; top: var(--position); width: 0.6rem; opacity: 0.45; }
     @media (prefers-reduced-motion: no-preference) {
@@ -323,7 +357,23 @@
   <div id="calendrier">
   <header>
     <div class="flocons" aria-hidden="true"></div>
-    <h1>L'Avent de l'I<span class="avec-bonnet">A<svg class="bonnet" viewBox="0 0 60 52" aria-hidden="true" focusable="false"><path d="M6 40 C14 22 26 8 50 10 C42 18 40 30 42 40 Z" fill="#F4A3B4" stroke="#0a0a0a" stroke-width="2.5" stroke-linejoin="round"/><rect x="2" y="36" width="44" height="11" rx="5.5" fill="#fff" stroke="#0a0a0a" stroke-width="2.5"/><circle cx="51" cy="10" r="6" fill="#fff" stroke="#0a0a0a" stroke-width="2.5"/></svg></span><b class="point">.</b></h1>
+    <h1><span class="mots-enneiges">L'Avent<svg class="neige-lettre" viewBox="0 0 24 11" aria-hidden="true" focusable="false"
+      style="--gauche:0.065em;--haut:0.18em;--largeur:0.15em"><path
+      d="M2 9 C1 7 3 5 6 5 C7 1 13 0 15 4 C18 3 22 5 22 8 Q22 10 19 10 H5 Q2 10 2 9Z"/></svg><svg
+      class="neige-lettre" viewBox="0 0 24 11" aria-hidden="true" focusable="false"
+      style="--gauche:0.90em;--haut:0.177em;--largeur:0.17em"><path
+      d="M2 9 C1 6 5 5 8 5 C9 1 15 0 17 4 C20 4 23 6 22 9 Q21 10 18 10 H5 Q2 10 2 9Z"/></svg><svg
+      class="neige-lettre" viewBox="0 0 24 11" aria-hidden="true" focusable="false"
+      style="--gauche:1.245em;--haut:0.384em;--largeur:0.14em"><path
+      d="M2 8 C1 5 4 4 7 4 C9 0 14 1 16 5 C19 4 22 5 22 8 Q22 10 19 10 H5 Q2 10 2 8Z"/></svg></span> de <span
+      class="mots-enneiges">l'I<svg class="neige-lettre" viewBox="0 0 24 11" aria-hidden="true" focusable="false"
+      style="--gauche:0.40em;--haut:0.19em;--largeur:0.13em"><path
+      d="M2 8 C2 5 5 4 8 5 C10 0 16 1 18 5 C21 5 23 7 22 9 Q21 10 18 10 H5 Q2 10 2 8Z"/></svg></span><span
+      class="avec-bonnet">A<svg class="bonnet" viewBox="0 0 60 52" aria-hidden="true" focusable="false"><path
+      d="M6 40 C11 24 19 9 32 7 C44 5 55 13 54 26 C49 21 45 19 40 20 C39 28 42 35 43 40 Z"
+      fill="#F4A3B4" stroke="#0a0a0a" stroke-width="2.5" stroke-linejoin="round"/><rect
+      x="2" y="36" width="44" height="11" rx="5.5" fill="#fff" stroke="#0a0a0a" stroke-width="2.5"/><circle
+      cx="53" cy="27" r="5.5" fill="#fff" stroke="#0a0a0a" stroke-width="2.5"/></svg></span><b class="point">.</b></h1>
     <p class="accroche">24 portes, 24 sujets sur l'IA.</p>
     <p id="compteur" class="mono" aria-live="polite" aria-atomic="true">0 / 24 portes ouvertes</p>
   </header>
@@ -909,7 +959,7 @@ var FICHES = [
     "type": "outil",
     "titre": "Euria",
     "accroche": "Infomaniak, qui héberge Euria, chauffe des bâtiments avec ses serveurs.",
-    "texte": "Euria est l'assistant d'Infomaniak, une entreprise suisse. Vos questions sont traitées sur ses serveurs, en Suisse [1]. Des serveurs qui calculent produisent de la chaleur. Dans son centre de données de Genève, Infomaniak envoie toute l'électricité consommée sous forme de chaleur dans le réseau de chauffage à distance du canton [2].",
+    "texte": "Euria est l'assistant d'Infomaniak, une entreprise suisse. Il fonctionne avec des modèles ouverts, dont Qwen, développé par le groupe chinois Alibaba [3]. Vos questions sont traitées sur ses serveurs, en Suisse [1]. Des serveurs qui calculent produisent de la chaleur. Dans son centre de données de Genève, Infomaniak envoie toute l'électricité consommée sous forme de chaleur dans le réseau de chauffage à distance du canton [2].",
     "sources": [
       {
         "label": "Découvrir Euria et le modèle Apertus",
@@ -926,6 +976,14 @@ var FICHES = [
         "date": "2025-01-28",
         "consulte": "2026-11-21",
         "citation": "all the electricity consumed by this new data center has been reinjected as heat into the district heating network"
+      },
+      {
+        "label": "Infomaniak Euria : test et avis",
+        "editeur": "Clubic",
+        "url": "https://www.clubic.com/avis-628555-on-a-teste-euria-l-ia-d-infomaniak-qui-chauffe-des-logements-et-ne-garde-aucune-trace.html",
+        "date": "2026-09-12",
+        "consulte": "2026-11-21",
+        "citation": "Fast s'appuie sur Qwen 3.5 Light"
       }
     ],
     "lien": "https://euria.infomaniak.com",
@@ -1546,24 +1604,28 @@ var FICHES = [
         var c3 = "color-mix(in srgb, " + pastel + " 88%, #fff)";
         var neige = "#fff";
         var svg = '<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true">';
-        svg += '<rect x="128" y="12" width="5" height="5" fill="#fff" opacity="0.8"/>';
-        function rangee(hauteurs, couleur, opacite) {
+        svg += '<rect class="lune" x="128" y="12" width="5" height="5" fill="#fff" opacity="0.8"/>';
+        function rangee(hauteurs, couleur, opacite, classe) {
+          svg += '<g class="' + classe + '">';
           hauteurs.forEach(function (hauteur, x) {
             svg += '<rect x="' + x + '" y="' + (90 - hauteur) + '" width="1.02" height="' + hauteur + '" fill="' + couleur + '" opacity="' + opacite + '"/>';
             svg += '<rect x="' + x + '" y="' + (90 - hauteur) + '" width="1.02" height="1" fill="' + neige + '" opacity="0.9"/>';
           });
+          svg += "</g>";
         }
-        rangee(arriere, c1, 0.85);
-        rangee(avant, c2, 1);
+        rangee(arriere, c1, 0.85, "arriere");
+        rangee(avant, c2, 1, "avant");
+        svg += '<g class="sapins">';
         for (var x = 6; x < 156; x += 11 + (x * 3 + porte) % 7) {
           var y = 90 - avant[x];
-          svg += '<rect x="' + (x + 1) + '" y="' + (y - 2) + '" width="1" height="2" fill="' + c3 + '"/>';
+          svg += '<g class="sapin" style="transform-box:fill-box;transform-origin:50% 100%"><rect x="' + (x + 1) + '" y="' + (y - 2) + '" width="1" height="2" fill="' + c3 + '"/>';
           [[2, 1], [4, 1], [6, 1]].forEach(function (etage, i) {
             var largeur = [5, 3, 1][i];
             svg += '<rect x="' + (x + 1.5 - largeur / 2) + '" y="' + (y - 2 - (i + 1) * 2) + '" width="' + largeur + '" height="2" fill="' + c3 + '"/>';
           });
+          svg += "</g>";
         }
-        return svg + "</svg>";
+        return svg + "</g></svg>";
       }
 
       function creerNeige() {
@@ -1592,9 +1654,27 @@ var FICHES = [
         creerNeige();
       }
 
+      /* Arrivée : ciel en fondu, collines qui montent, sapins qui poussent, neige en dernier. */
+      function faireArriverMonde() {
+        if (!animationsActives()) return;
+        var svg = monde.querySelector("svg");
+        var leve = [{ transform: "translateY(60px)", opacity: 0 }, { transform: "none", opacity: 1 }];
+        animer(monde, [{ opacity: 0 }, { opacity: 1 }], 400, 0, courbe);
+        animer(svg.querySelector(".lune"), [{ opacity: 0 }, { opacity: 0.8 }], 600, 300, courbe);
+        animer(svg.querySelector(".arriere"), leve, 800, 200, courbe);
+        animer(svg.querySelector(".avant"), leve, 800, 500, courbe);
+        svg.querySelectorAll(".sapin").forEach(function (sapin, i) {
+          animer(sapin, [{ transform: "scale(0)" }, { transform: "scale(1)" }], 300, 1000 + i * 80, "steps(4)");
+        });
+        monde.querySelectorAll(".neige-pixel").forEach(function (pixel) {
+          animer(pixel, [{ opacity: 0 }, { opacity: pixel.style.opacity }], 800, 1400, "linear");
+        });
+      }
+
       function reveler(bouton, fiche) {
         preparerMonde(fiche);
         monde.classList.add("actif");
+        faireArriverMonde();
         marquer(bouton, fiche);
         remplirFiche(fiche);
         dialogue.showModal();
@@ -1674,6 +1754,7 @@ var FICHES = [
       }
 
       function ouvrirPorte(bouton, fiche) {
+        if (finirArrivee) finirArrivee();
         if (etat !== "repos" || dialogue.open || confirmation.open || fin.open) return;
         porteActive = bouton;
         etat = "ouverture";
@@ -1804,9 +1885,149 @@ var FICHES = [
           fondPresse = false;
         });
       });
+      // Arrivée (une fois par visite) : le bonnet descend en flottant sur le titre
+      // comme le point de rprof1.com, puis la page vient se coller au titre (aimant).
+      // L'aimant est repris de rprof1.com (assets/main.js).
+      var finirArrivee = null;
+
+      // Étincelles discrètes au moment où le bonnet se pose.
+      var ETOILE = '<svg class="etincelle" viewBox="-10 -10 20 20" aria-hidden="true" focusable="false"><path d="M0-10 L2.2-2.2 L10 0 L2.2 2.2 L0 10 L-2.2 2.2 L-10 0 L-2.2-2.2Z" fill="#fff" stroke="#0a0a0a" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+      function etincelles(support, retard, jouees, nettoyages) {
+        [[-0.55, -0.35], [0.6, -0.55], [0.95, 0.1]].forEach(function (p, i) {
+          support.insertAdjacentHTML("beforeend", ETOILE);
+          var etoile = support.lastElementChild;
+          nettoyages.push(function () { etoile.remove(); });
+          jouees.push(etoile.animate([
+            { opacity: 0, transform: "translate(0, 0) scale(0) rotate(0)" },
+            { opacity: 1, transform: "translate(" + p[0] * 0.4 + "em, " + p[1] * 0.4 + "em) scale(1) rotate(45deg)", offset: 0.35 },
+            { opacity: 0, transform: "translate(" + p[0] * 0.8 + "em, " + p[1] * 0.8 + "em) scale(0.2) rotate(90deg)" }
+          ], { duration: 900, delay: retard + i * 70, fill: "both", easing: courbe }));
+        });
+      }
+
+      function jouerArrivee() {
+        if (!racine.classList.contains("aimant")) return;
+        try { sessionStorage.setItem("avent-intro-vu", "1"); } catch (erreur) {}
+        if (!animationsActives() || fin.open || dialogue.open || etat !== "repos" || window.scrollY > 0) {
+          racine.classList.remove("aimant");
+          return;
+        }
+        var jouees = [];
+        var nettoyages = [];
+        var fini = false;
+        var gestes = ["pointerdown", "keydown", "wheel", "touchstart"];
+        function interrompre() { if (finirArrivee) finirArrivee(); }
+        finirArrivee = function () {
+          if (fini) return;
+          fini = true;
+          finirArrivee = null;
+          jouees.forEach(function (animation) {
+            try { animation.finish(); } catch (erreur) { animation.cancel(); }
+          });
+          nettoyages.forEach(function (nettoyer) { nettoyer(); });
+          racine.classList.remove("aimant");
+          gestes.forEach(function (geste) { document.removeEventListener(geste, interrompre, true); });
+        };
+        gestes.forEach(function (geste) {
+          document.addEventListener(geste, interrompre, { capture: true, passive: true });
+        });
+        // Attendre la police pour mesurer juste, sans dépasser 300 ms.
+        var police = document.fonts && document.fonts.ready
+          ? Promise.race([document.fonts.ready, new Promise(function (ok) { setTimeout(ok, 300); })])
+          : Promise.resolve();
+        police.then(lancer, lancer);
+
+        function lancer() {
+          if (fini) return;
+          try {
+            choregraphie();
+          } catch (erreur) {
+            interrompre();
+            return;
+          }
+          racine.classList.remove("aimant");
+          Promise.all(jouees.map(function (animation) { return animation.finished; }))
+            .then(interrompre, interrompre);
+        }
+
+        function choregraphie() {
+          var titre = document.querySelector("header h1");
+          var support = titre.querySelector(".avec-bonnet");
+          var bonnet = support.querySelector(".bonnet");
+          var pompon = bonnet.querySelector("circle");
+          var styleTitre = getComputedStyle(titre);
+          var fs = parseFloat(styleTitre.fontSize);
+          var texte = titre.textContent;
+          var plage = document.createRange();
+
+          // Le bonnet descend en flottant comme une feuille, se pose sans rebond ;
+          // le pompon traîne un peu, puis quelques étincelles s'éteignent.
+          jouees.push(bonnet.animate([
+            { opacity: 0, transform: "translate(-10%, -420%) rotate(-18deg)" },
+            { opacity: 1, transform: "translate(-70%, -300%) rotate(14deg)", offset: 0.3 },
+            { transform: "translate(-10%, -190%) rotate(-10deg)", offset: 0.55 },
+            { transform: "translate(-55%, -110%) rotate(12deg)", offset: 0.8 },
+            { transform: "var(--pose)" }
+          ], { duration: 1700, easing: "ease-in-out", fill: "backwards" }));
+          jouees.push(pompon.animate([
+            { transform: "translate(0, 0)" },
+            { transform: "translate(5px, -6px)", offset: 0.3 },
+            { transform: "translate(-5px, -4px)", offset: 0.55 },
+            { transform: "translate(4px, 2px)", offset: 0.8 },
+            { transform: "translate(-2px, 2px)", offset: 0.92 },
+            { transform: "none" }
+          ], { duration: 1900, easing: "ease-in-out" }));
+          etincelles(support, 1500, jouees, nettoyages);
+
+          // 4. Aimant (dès que le bonnet est posé) : chaque morceau arrive de loin,
+          //    accélère et vient se coller au titre (petit choc).
+          var depart = 1500;
+          var haut = window.innerHeight;
+          var rt = titre.getBoundingClientRect();
+          var DUREE = 760, CONTACT = 0.7;
+          var morceaux = [];
+          [document.querySelector("header .accroche"), document.getElementById("compteur")].forEach(function (el, i) {
+            morceaux.push({ el: el, delai: 80 * i });
+          });
+          var lignes = [];
+          Array.prototype.forEach.call(grille.children, function (porte) {
+            var r = porte.getBoundingClientRect();
+            if (r.top > haut || r.height === 0) return;
+            var ligne = lignes.indexOf(Math.round(r.top));
+            if (ligne < 0) { lignes.push(Math.round(r.top)); ligne = lignes.length - 1; }
+            var colonne = Array.prototype.indexOf.call(grille.children, porte) % 3;
+            morceaux.push({ el: porte, delai: 160 + 70 * ligne + 30 * colonne });
+          });
+          var dernier = morceaux[morceaux.length - 1].delai;
+          morceaux.push({ el: document.querySelector(".site-footer"), delai: dernier + 70 });
+          var plusTard = Math.max.apply(null, morceaux.map(function (m) { return m.delai; }));
+          var serre = Math.min(1, 540 / plusTard);
+          morceaux.forEach(function (m) {
+            var r = m.el.getBoundingClientRect();
+            if (r.top > haut || r.height === 0) return;
+            var auDessus = r.bottom <= rt.top;
+            var dy = auDessus ? -(r.bottom + 30) : haut - r.top + 40;
+            var choc = auDessus ? 4 : -6;
+            jouees.push(m.el.animate([
+              { transform: "translateY(" + dy + "px) scale(0.94)", easing: "cubic-bezier(0.4, 0, 0.8, 0.45)" },
+              { transform: "translateY(0) scale(1)", offset: CONTACT, easing: "cubic-bezier(0.2, 0.8, 0.3, 1)" },
+              { transform: "translateY(" + choc + "px) scale(1.01, 0.97)", offset: CONTACT + 0.1, easing: "ease-in-out" },
+              { transform: "none" }
+            ], { duration: DUREE, delay: depart + Math.round(m.delai * serre), fill: "backwards" }));
+          });
+          // Le titre encaisse le premier choc.
+          jouees.push(titre.animate([
+            { transform: "none" },
+            { transform: "translateY(-5px)" },
+            { transform: "none" }
+          ], { duration: 320, delay: depart + DUREE * CONTACT, easing: "cubic-bezier(0.3, 0.7, 0.4, 1)" }));
+        }
+      }
+
       mettreAJourCompteur();
       window.addEventListener("hashchange", ouvrirPortePartagee);
       if (!ouvrirPortePartagee()) afficherFin(false);
+      jouerArrivee();
     }());
   </script>
 </body>
