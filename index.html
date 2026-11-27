@@ -185,6 +185,61 @@
       overscroll-behavior: contain;
     }
     dialog::backdrop { background: transparent; }
+
+    .info-carte {
+      width: min(24rem, calc(100vw - 2.5rem));
+      max-height: calc(100% - 2.5rem);
+      margin: auto;
+      border-color: var(--line-strong);
+      border-radius: 26px;
+      box-shadow: 0 30px 80px rgb(10 10 10 / 18%);
+      text-align: center;
+      font-family: var(--font);
+    }
+    .info-carte[open] { animation: info-apparition 0.5s var(--courbe); }
+    .info-carte::backdrop {
+      background: rgb(255 255 255 / 55%);
+      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(5px);
+      animation: info-fondu 0.5s var(--courbe);
+    }
+    .info-art {
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 2.1rem 3.5rem;
+      background: color-mix(in srgb, var(--pastel) 36%, white);
+    }
+    .info-icone { width: 4.75rem; height: 4.75rem; fill: white; stroke: var(--pastel); }
+    .info-icone path { stroke: color-mix(in srgb, var(--pastel) 55%, var(--ink)); }
+    .info-x {
+      position: absolute;
+      top: 0.4rem;
+      right: 0.4rem;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgb(255 255 255 / 80%);
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+    .info-corps { padding: 1.1rem 1.5rem 1.6rem; }
+    .info-titre { margin-bottom: 0.3rem; font-size: 1.45rem; line-height: 1.2; }
+    .info-texte { color: var(--ink-soft); font-size: 0.95rem; line-height: 1.45; }
+    .info-go { min-width: 44px; margin-top: 0.9rem; }
+    .info-x:focus-visible { outline-width: 2px; }
+    .info-go:focus-visible { outline: 2px solid color-mix(in srgb, var(--pastel) 55%, var(--ink)); outline-offset: 2px; }
+    @keyframes info-apparition {
+      from { opacity: 0; transform: translateY(30px) scale(0.94); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes info-fondu { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .info-carte[open], .info-carte::backdrop { animation: info-fondu 0.2s linear; }
+    }
+
     #fiche-titre:focus, #fiche-titre:focus-visible { outline: none; }
     .dialog-interieur { padding: clamp(1.5rem, 5vw, 3.25rem); }
     .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
@@ -383,7 +438,7 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <button type="button" class="petit-bouton" id="reinitialiser">Refermer toutes les portes</button>
-      <p>Version 1.1</p>
+      <p>Version 1.3</p>
       <p>Ici, « IA » désigne surtout l'IA générative, celle qui écrit, dessine ou programme à partir d'une demande.</p>
       <p>Application produite par IA. Des erreurs peuvent survenir.</p>
       <p>Application développée par Claude AI sous la supervision de Ludo (@rprof_1).</p>
@@ -441,6 +496,24 @@
         <button class="petit-bouton fermer" autofocus>Fermer</button>
       </form>
     </div>
+  </dialog>
+  <dialog id="info" class="info-carte" role="dialog" aria-modal="true"
+    aria-labelledby="info-titre" aria-describedby="info-texte">
+    <form method="dialog">
+      <div class="info-art">
+        <svg class="info-icone" viewBox="0 0 48 48" aria-hidden="true" focusable="false"
+          stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="24" cy="24" r="19"/>
+          <path d="M24 13v11l7 4" fill="none"/>
+        </svg>
+        <button type="submit" class="info-x" aria-label="Fermer">×</button>
+      </div>
+      <div class="info-corps">
+        <h2 id="info-titre" class="info-titre">L’IA va vite.</h2>
+        <p id="info-texte" class="info-texte">Les informations concernant le monde de l’intelligence artificielle changent chaque jour (voire chaque heure). Une fiche peut donc être dépassée ou contenir une erreur.</p>
+        <button type="submit" class="petit-bouton fermer info-go" autofocus>J’ai compris</button>
+      </div>
+    </form>
   </dialog>
   <script>
     (function () {
@@ -1247,6 +1320,7 @@ var FICHES = [
       var visuel = document.getElementById("fiche-visuel");
       var confirmation = document.getElementById("confirmation");
       var fin = document.getElementById("fin");
+      var info = document.getElementById("info");
       var sources = document.getElementById("sources");
       var panneau = document.getElementById("panneau-sources");
       var allerPlusLoin = document.getElementById("aller-plus-loin");
@@ -1791,6 +1865,7 @@ var FICHES = [
         if (!correspondance) return false;
         var index = FICHES.findIndex(function (fiche) { return fiche.porte === Number(correspondance[1]); });
         if (index < 0) return false;
+        if (info.open) info.close();
         var bouton = grille.children[index];
         bouton.scrollIntoView({ block: "nearest" });
         ouvrirPorte(bouton, FICHES[index]);
@@ -2032,9 +2107,51 @@ var FICHES = [
         }
       }
 
+      function preparerInformation() {
+        var cle = "avent-info-vue";
+        var rejouer = new URLSearchParams(location.search).has("intro");
+        try { if (!rejouer && sessionStorage.getItem(cle)) return; } catch (erreur) {}
+
+        info.style.setProperty("--pastel", TYPES.personne.couleur);
+        var fondPresse = false;
+        info.addEventListener("pointerdown", function (evenement) {
+          fondPresse = evenement.target === info;
+        });
+        info.addEventListener("click", function (evenement) {
+          if (fondPresse && evenement.target === info) info.close();
+          fondPresse = false;
+        });
+
+        function afficherInformation() {
+          if (etat !== "repos" || dialogue.open || fin.open || confirmation.open) return;
+          info.showModal();
+          try { sessionStorage.setItem(cle, "1"); } catch (erreur) {}
+        }
+
+        if (racine.classList.contains("aimant")) {
+          var observateur = new MutationObserver(function () {
+            if (racine.classList.contains("aimant")) return;
+            observateur.disconnect();
+            // L’arrivée retire la classe dès que ses animations sont lancées.
+            var arrivee = principal.getAnimations({ subtree: true }).filter(function (animation) {
+              return animation.playState === "running" &&
+                Number.isFinite(animation.effect.getComputedTiming().endTime);
+            }).map(function (animation) { return animation.finished.catch(function () {}); });
+            arrivee.push(new Promise(function (ok) { setTimeout(ok, 700); }));
+            Promise.all(arrivee).then(afficherInformation);
+          });
+          observateur.observe(racine, { attributes: true, attributeFilter: ["class"] });
+        } else {
+          function attendreChargement() { setTimeout(afficherInformation, 800); }
+          if (document.readyState === "complete") attendreChargement();
+          else window.addEventListener("load", attendreChargement, { once: true });
+        }
+      }
+
       mettreAJourCompteur();
       window.addEventListener("hashchange", ouvrirPortePartagee);
       if (!ouvrirPortePartagee()) afficherFin(false);
+      preparerInformation();
       jouerArrivee();
     }());
   </script>
